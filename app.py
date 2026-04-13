@@ -217,58 +217,58 @@ with tab3:
     # Evolução Temporal    
     st.subheader("📅 Evolução Temporal por App")
 
-# ==============================
-# PREPARO
-# ==============================
-df['at'] = pd.to_datetime(df['at'], errors='coerce')
-df_time = df.dropna(subset=['at']).copy()
+    # ==============================
+    # PREPARO
+    # ==============================
+    df['at'] = pd.to_datetime(df['at'], errors='coerce')
+    df_time = df.dropna(subset=['at']).copy()
 
-# granularidade fixa (ou pode deixar seletor se quiser)
-df_time['periodo'] = df_time['at'].dt.to_period('M').astype(str)
+    # granularidade fixa (ou pode deixar seletor se quiser)
+    df_time['periodo'] = df_time['at'].dt.to_period('M').astype(str)
 
-# ==============================
-# SELETOR DE POLARIDADE (ÚNICO)
-# ==============================
-tipo_sentimento = st.selectbox(
-    "Tipo de polaridade",
-    ["VADER", "TextBlob", "Média"],
-    key="tempo_polaridade_unico"
-)
-
-mapa = {
-    "VADER": "analise_vader",
-    "TextBlob": "analise_text_blob",
-    "Média": "sentimento_medio"
-}
-
-col_sentimento = mapa[tipo_sentimento]
-
-# ==============================
-# AGREGAÇÃO
-# ==============================
-time_sent = (
-    df_time
-    .groupby(['periodo', 'nome_app'])[col_sentimento]
-    .mean()
-    .reset_index()
-)
-
-# ==============================
-# PLOT — UM GRÁFICO POR APP
-# ==============================
-apps = time_sent['nome_app'].unique()
-
-for app in apps:
-    st.markdown(f"### 📱 {app}")
-
-    df_app = time_sent[time_sent['nome_app'] == app]
-
-    fig = px.line(
-        df_app,
-        x='periodo',
-        y=col_sentimento,
-        markers=True,
-        title=f"Evolução Temporal ({tipo_sentimento})"
+    # ==============================
+    # SELETOR DE POLARIDADE (ÚNICO)
+    # ==============================
+    tipo_sentimento = st.selectbox(
+        "Tipo de polaridade",
+        ["VADER", "TextBlob", "Média"],
+        key="tempo_polaridade_unico"
     )
+
+    mapa = {
+        "VADER": "analise_vader",
+        "TextBlob": "analise_text_blob",
+        "Média": "sentimento_medio"
+    }
+
+    col_sentimento = mapa[tipo_sentimento]
+
+    # ==============================
+    # AGREGAÇÃO
+    # ==============================
+    time_sent = (
+        df_time
+        .groupby(['periodo', 'nome_app'])[col_sentimento]
+        .mean()
+        .reset_index()
+    )
+
+    # ==============================
+    # PLOT — UM GRÁFICO POR APP
+    # ==============================
+    apps = time_sent['nome_app'].unique()
+
+    for app in apps:
+        st.markdown(f"### 📱 {app}")
+
+        df_app = time_sent[time_sent['nome_app'] == app]
+
+        fig = px.line(
+            df_app,
+            x='periodo',
+            y=col_sentimento,
+            markers=True,
+            title=f"Evolução Temporal ({tipo_sentimento})"
+        )
 
     st.plotly_chart(fig, use_container_width=True)
